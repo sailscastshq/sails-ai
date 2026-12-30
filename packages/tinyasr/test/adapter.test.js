@@ -144,3 +144,22 @@ test('existing hook exposes speech only, preserves alias and rejects cross-provi
   const second = await sails.ai.use('second')
   assert.throws(() => second.getJob(r), { code: 'E_INVALID_INPUT' })
 })
+
+
+test('hardened hook preserves bounded busy error and cancellation, no implicit fallback', async t => {
+  const config = { adapter:path.resolve(__dirname,'..'), ...await fixture(t,'timeout') }
+  const sails = {
+    config:{appPath:path.resolve(__dirname,'../..'),ai:{providers:{localVoice:config},provider:'localVoice'}},
+    log:{info(){},verbose(){},warn(){}}
+  }
+  const instance=hook(sails)
+  instance.configure()
+  await new Promise((resolve,reject)=>instance.initialize(err=>err?reject(err):resolve()))
+  t.after(()=>new Promise((resolve,reject)=>instance.teardown(err=>err?reject(err):resolve())))
+  const c=new AbortController()
+  const pending=sails.ai.transcribe({...valid,signal:c.signal})
+  const cancelled=assert.rejects(pending,{code:'E_ABORTED'})
+  await assert.rejects(sails.ai.transcribe(valid),{code:'E_PROVIDER_BUSY'})
+  c.abort()
+  await cancelled
+})

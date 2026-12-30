@@ -118,7 +118,7 @@ function control(signal, timeoutMs = 60000) {
   }
   return { signal: controller.signal, race, aborted, close() { clearTimeout(timer); signal?.removeEventListener('abort', cancel); cancel() } }
 }
-const safeCodes = new Set(['E_INVALID_INPUT','E_INVALID_CONFIG','E_CAPABILITY_UNSUPPORTED','E_AUTH_FAILED','E_RATE_LIMITED','E_QUOTA_EXCEEDED','E_MODEL_NOT_FOUND','E_PROVIDER_UNAVAILABLE','E_PROVIDER_RESPONSE','E_PROVIDER_ERROR','E_TIMEOUT','E_ABORTED','E_SUBMISSION_UNKNOWN','E_JOB_NOT_FOUND','E_JOB_FAILED'])
+const safeCodes = new Set(['E_INVALID_INPUT','E_INVALID_CONFIG','E_CAPABILITY_UNSUPPORTED','E_AUTH_FAILED','E_RATE_LIMITED','E_QUOTA_EXCEEDED','E_MODEL_NOT_FOUND','E_PROVIDER_UNAVAILABLE','E_PROVIDER_BUSY','E_PROVIDER_RESPONSE','E_PROVIDER_ERROR','E_TIMEOUT','E_ABORTED','E_SUBMISSION_UNKNOWN','E_JOB_NOT_FOUND','E_JOB_FAILED'])
 function normalizeError(err, ctl) {
   if (ctl?.signal.aborted) return ctl.aborted()
   if (safeCodes.has(err?.code)) return err

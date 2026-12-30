@@ -289,6 +289,7 @@ All built-in adapters expose normalized error codes. Handle errors from the enti
 | E_INVALID_INPUT / E_INVALID_CONFIG | Invalid request or provider configuration |
 | E_CAPABILITY_UNSUPPORTED | Operation or configured feature is not supported |
 | E_PROVIDER_UNAVAILABLE / E_AUTH_FAILED | Connection or authentication failure |
+| E_PROVIDER_BUSY | Bounded local worker rejected new work without queuing it |
 | E_MODEL_NOT_FOUND / E_JOB_NOT_FOUND | Requested model or job unavailable |
 | E_RATE_LIMITED / E_QUOTA_EXCEEDED | Rate limit or quota exhausted; inspect retryAfter if returned |
 | E_TIMEOUT / E_ABORTED | Deadline elapsed or caller cancelled |
@@ -368,6 +369,8 @@ Get the API for a specific provider.
 | `sails-ai` | Core hook — input normalization, adapter lifecycle, `sails.ai` API |
 | `@sails-ai/openai` | OpenAI-compatible adapter (OpenAI, Together, Groq, Fireworks, etc.) |
 | `@sails-ai/local` | Local adapter for Ollama |
+| `@sails-ai/yarngpt` | Hosted asynchronous ASR/TTS |
+| `@sails-ai/tinyasr` | Offline English ASR with a separately provisioned native runtime/model |
 
 ## Requirements
 
@@ -382,3 +385,24 @@ MIT - [The Sailscasts Company](https://github.com/sailscastshq)
 ## Asynchronous speech (sails-ai 0.0.3)
 
 Core supports capability-aware `transcribe`, `synthesize` and `getJob` alongside existing chat/stream. See [the YarnGPT adapter](packages/yarngpt/README.md) for configuration, durable receipts, caller-owned polling, credit settlement and recovery. `await sails.ai.use(name)` returns the provider API; inspect `api.capabilities` before selecting an operation. Speech-only adapters require initialize, a submission operation and getJob; provide a stable adapter identity on the instance for core-side receipt isolation. Existing chat adapters retain their minimum duck-typed contract, including a truthful terminal stream event. No speech method implies language quality, commercial clearance or training permission.
+
+
+## Local speech with TinyASR
+
+The same speech API works with a configured offline provider. After explicitly provisioning the pinned native worker and model (see [TinyASR adapter instructions](packages/tinyasr/README.md)), use:
+
+```js
+const voice = await sails.ai.use('local-voice')
+const receipt = await voice.transcribe({
+  audio, // authorized bytes normalized to mono 16 kHz PCM WAV
+  mimeType: 'audio/wav',
+  sourceLanguage: 'en',
+  idempotencyKey: requestId
+})
+if (receipt.status === 'completed') {
+  // Return receipt.result.text to the caller's private review interface.
+  sails.log.verbose('Local transcription finished')
+}
+```
+
+The completed receipt is local, not a cloud job. The adapter performs no hidden downloads, retries, fallback or recording retention. Its `getJob(receipt)` validates completed receipts without re-running inference. The application owns permissions, retention, deduplication, admission control and business approval. English only in this adapter version; independently evaluate target accents and microphone conditions.
