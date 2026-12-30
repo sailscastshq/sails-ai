@@ -1,6 +1,5 @@
 const Ajv = require('ajv')
 const { error, check } = require('./adapter')
-const ajv = new Ajv({ strict: true, allErrors: false, addUsedSchema: false })
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 const validString = value => typeof value === 'string' && value.length > 0
 
@@ -33,7 +32,7 @@ function normalizeInput(input) {
     check(isObject(responseFormat) && responseFormat.type === 'json_schema' && isObject(responseFormat.schema),
       'sails-ai: responseFormat requires { type: "json_schema", schema }.')
     check(responseFormat.name === undefined || (typeof responseFormat.name === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(responseFormat.name)), 'sails-ai: Invalid structured output name.')
-    try { validate = ajv.compile(responseFormat.schema) } catch { throw error('E_INVALID_INPUT', 'sails-ai: Invalid or unsupported JSON Schema (draft-07).') }
+    try { validate = new Ajv({ strict: true, allErrors: false, addUsedSchema: false }).compile(responseFormat.schema) } catch { throw error('E_INVALID_INPUT', 'sails-ai: Invalid or unsupported JSON Schema (draft-07).') }
   }
   return { request: { ...legacy, ...providerOptions, messages: normalizedMessages, model, ...(responseFormat && { responseFormat }) }, validate, signal, timeoutMs }
 }
@@ -100,10 +99,17 @@ function normalizeDelta(value) {
 function control(signal, timeoutMs = 60000) {
   const controller = new AbortController()
   let timedOut = false
-  const cancel = () => controller.abort()
+  let timer = null
+  const cancel = () => {
+    clearTimeout(timer)
+    signal?.removeEventListener('abort', cancel)
+    controller.abort()
+  }
   if (signal?.aborted) cancel()
-  else signal?.addEventListener('abort', cancel, { once: true })
-  const timer = timeoutMs === null ? null : setTimeout(() => { timedOut = true; cancel() }, timeoutMs)
+  else {
+    signal?.addEventListener('abort', cancel, { once: true })
+    if (timeoutMs !== null) timer = setTimeout(() => { timedOut = true; cancel() }, timeoutMs)
+  }
   const aborted = () => error(timedOut ? 'E_TIMEOUT' : 'E_ABORTED', timedOut ? 'sails-ai: Request timed out.' : 'sails-ai: Request cancelled.')
   function race(run) {
     if (controller.signal.aborted) return Promise.reject(aborted())
@@ -116,7 +122,7 @@ function control(signal, timeoutMs = 60000) {
       }).then(resolve, reject).finally(() => controller.signal.removeEventListener('abort', onAbort))
     })
   }
-  return { signal: controller.signal, race, aborted, close() { clearTimeout(timer); signal?.removeEventListener('abort', cancel); cancel() } }
+  return { signal: controller.signal, race, aborted, close: cancel }
 }
 const safeCodes = new Set(['E_INVALID_INPUT','E_INVALID_CONFIG','E_CAPABILITY_UNSUPPORTED','E_AUTH_FAILED','E_RATE_LIMITED','E_QUOTA_EXCEEDED','E_MODEL_NOT_FOUND','E_PROVIDER_UNAVAILABLE','E_PROVIDER_BUSY','E_PROVIDER_RESPONSE','E_PROVIDER_ERROR','E_TIMEOUT','E_ABORTED','E_SUBMISSION_UNKNOWN','E_JOB_NOT_FOUND','E_JOB_FAILED'])
 function normalizeError(err, ctl) {

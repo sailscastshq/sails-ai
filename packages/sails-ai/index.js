@@ -12,7 +12,10 @@ module.exports = function sailsAiHook(sails) {
   function requestControl(signal, timeoutMs) {
     check(!closing, 'sails-ai: Hook is closing.', 'E_PROVIDER_UNAVAILABLE')
     const ctl = control(signal, timeoutMs)
-    active.add(ctl)
+    if (!ctl.signal.aborted) {
+      active.add(ctl)
+      ctl.signal.addEventListener('abort', () => active.delete(ctl), { once:true })
+    }
     return ctl
   }
   function releaseControl(ctl) { active.delete(ctl); ctl.close() }
