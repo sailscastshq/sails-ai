@@ -77,4 +77,23 @@ The receipt is immediately terminal on success:
 
 `voice.capabilities` exposes only transcribe/getJob. No chat/stream/synthesis. Default worker limits: 60 seconds audio (config 1–120), 2 threads (1–4), 30-second per-worker deadline (1–120,000 ms), 1 concurrent inference (1–2), no hidden queue, 1 MiB output cap, 64 KiB WAV metadata cap. Concurrency is per adapter instance in one process; apply overall admission control across clustered workers. The child process is killed on cancellation, timeout, shutdown or excessive output. Errors are bounded and sanitized: E_INVALID_INPUT, E_CONFIG_INVALID, E_PROVIDER_BUSY, E_TIMEOUT, E_ABORTED, E_PROVIDER_UNAVAILABLE and E_PROVIDER_RESPONSE. Busy means no work was queued. No automatic retry.
 
-`npm test` runs fixture-worker contract and hook-entry tests. Fixtures are synthetic; they exercise actual process isolation, bytes on stdin, cancellation, timeout, failures, and receipt handling, not speech accuracy. For native inference evidence, see the local proof status in the release/PR notes.
+`npm test` runs fixture-worker contract and hook-entry tests. Fixtures are synthetic; they exercise actual process isolation, bytes on stdin, cancellation, timeout, failures, and receipt handling, not speech accuracy. The actual native Linux worker was also built and verified separately, as described below.
+
+## Native smoke verification (December 2026)
+
+The pinned native worker was built from the sparse upstream checkout with Rust 1.101.0 (offline Cargo build) and the exact verified English/VAD models. Tested on Linux x86-64, AMD EPYC 9V74, with two worker threads, through the Sails AI 0.0.3 hook/provider API and persisted receipt lookup. The native build has not yet been executed on macOS or other target platforms.
+
+| Input | Audio seconds | Processing time including native launch/model load | Normalized word edits / reference words |
+|---|---:|---:|---:|
+| Synthetic English invoice phrase (Flite-generated) | 3.82 | 427 ms | 3/12 |
+| AfroMathVoices AMV-000001 | 4.86 | 409 ms | 3/8 |
+| AfroMathVoices AMV-000011 | 6.18 | 447 ms | 3/8 |
+| AfroMathVoices AMV-000009 | 6.30 | 368 ms | 1/7 |
+| AfroMathVoices AMV-000019 | 4.08 | 256 ms | 3/7 |
+| Synthetic silence | 2.00 | 176 ms | 0/0 (empty output) |
+
+All five speech examples returned nonempty text and word timestamps; silence returned empty text/words. The hook preserved provider aliases and JSON-roundtripped completed receipts without another worker. Native cancellation and subsequent recovery passed. A separate invocation of the worker on AMV-000009 measured 74,100 KiB peak RSS (~72.4 MiB) using Linux child resource accounting, and completed in 545 ms. These are single-run smoke measurements, not production performance bounds.
+
+The four math clips are from Tosin Amuda and Chanice Wanjiku Irungu, *AfroMathVoices: African-Accented English Mathematical Speech*, version 0.1.0, [CC BY 4.0 dataset at revision 72489732ae58076b5f419b5f6b796c27a732be8f](https://huggingface.co/datasets/latentic/afromathvoices/tree/72489732ae58076b5f419b5f6b796c27a732be8f). They cover two matched prompts by both consenting speakers (one Nigerian English and one Kenyan English speaker). Source prompts: Korzh et al., *Speech-to-LaTeX: New Models and Datasets for Converting Spoken Equations and Sentences*, [arXiv:2508.03542](https://arxiv.org/abs/2508.03542), CC BY 4.0. The test converted the public Opus clips to mono 16 kHz PCM WAV using FFmpeg and removed all temporary speech audio afterward. No recordings are included in the package.
+
+The edit metric lowercases and strips punctuation, compares words by Levenshtein distance, and does not normalize number spellings or mathematical notation. It is not a standardized ASR benchmark and may count formatting differences. The observed edits (10/30 across four math samples and 3/12 for one synthetic invoice sentence) underscore that a single pass is not reliable enough for automatic invoice creation. Do not infer population accuracy or commercial readiness from these few samples; require explicit transcript/editor review and a broader application-specific, consented evaluation.
