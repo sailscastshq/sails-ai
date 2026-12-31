@@ -12,6 +12,7 @@ function optionalString(value, name) {
 }
 class YarnGPTAdapter {
   async initialize(config) {
+    this.identity = 'yarngpt'
     check(typeof config.apiKey === 'string' && config.apiKey.length > 0 && !/[\r\n]/.test(config.apiKey), 'YarnGPT apiKey is required.')
     this.apiKey = config.apiKey
     this.fetch = config.fetch || globalThis.fetch

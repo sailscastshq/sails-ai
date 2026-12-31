@@ -1,9 +1,9 @@
 # @sails-ai/yarngpt
 
-Asynchronous speech adapter for hosted YarnGPT.ai. New package version: **0.0.1**. Requires sails-ai **0.0.3** or compatible. Contracts are mock-tested; real-audio quality has not been evaluated. No account, credits or training rights are included.
+Asynchronous speech adapter for hosted YarnGPT.ai. Requires sails-ai **0.0.3 or 0.0.4** (compatible patch releases). Contracts are mock-tested; real-audio quality has not been evaluated. No account, credits or training rights are included.
 
 ```sh
-npm install sails-ai@0.0.3 @sails-ai/yarngpt@0.0.1
+npm install sails-ai@0.0.4 @sails-ai/yarngpt@0.0.2
 ```
 
 ```js
@@ -33,11 +33,11 @@ await jobs.save(receipt) // application-owned durable storage, not a Sails AI me
 const current = await voice.getJob(await jobs.load(jobId))
 await jobs.save(current)
 if (current.status === 'completed') {
-  console.log(current.result.text) // empty text is valid for silence
+  useTranscript(current.result.text) // empty text is valid for silence
 }
 ```
 
-`jobs` above is pseudocode for your own durable persistence. Poll with a bounded caller-owned schedule, initially about one second and backing off to five; set an overall deadline/cancellation policy. Each HTTP request has a configurable 30-second timeout (maximum 120 seconds). `getJob(receipt, { signal })` performs one GET only. Save the complete receipt: provider alias, adapter identity, operation, job id, idempotency key and usage. Using a receipt with a different configured provider is rejected. Provider alias/configuration must remain stable for persisted jobs.
+`jobs` above is pseudocode for your own durable persistence; useTranscript is your app’s transcript handler. Poll with a bounded caller-owned schedule, initially about one second and backing off to five; set an overall deadline/cancellation policy. Each HTTP request has a configurable 30-second timeout (maximum 120 seconds). `getJob(receipt, { signal })` performs one GET only. Save the complete receipt: provider alias, adapter identity, operation, job id, idempotency key and usage. Using a receipt with a different configured provider is rejected. Provider alias/configuration must remain stable for persisted jobs.
 
 `transcribe` accepts bytes, mimeType, filename, idempotencyKey, optional targetLanguage and signal. targetLanguage translates the result; it does not hint the spoken language. Source-language hints are rejected. Check the provider's current language catalogue and evaluate real samples before promising a language. Applications own duration/content validation, permissions and any stricter limits; the adapter's 64 MiB limit is not permission to accept arbitrary files.
 

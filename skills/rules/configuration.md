@@ -35,7 +35,8 @@ Switch providers in code:
 
 ```js
 await sails.ai.chat('Hello')                       // uses default
-await sails.ai.use('cloudflare').chat('Hello')     // uses cloudflare
+const cloudflare = await sails.ai.use('cloudflare')
+await cloudflare.chat('Hello')                   // uses cloudflare
 ```
 
 ## Environment-based switching

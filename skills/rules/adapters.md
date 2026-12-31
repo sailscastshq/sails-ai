@@ -37,58 +37,11 @@ module.exports = MyAdapter
 
 Declare the compatible core version when publishing. No inheritance or instanceof identity is required. Speech-only adapters may implement transcribe/synthesize plus getJob instead of chat; unsupported methods fail with E_CAPABILITY_UNSUPPORTED. See packages/yarngpt/README.md for durable asynchronous receipts.
 
-## Minimal example
+## Implement the shared contract
 
-```js
-class MyAdapter {
-  async initialize(config) {
-    this.apiKey = config.apiKey
-    this.baseUrl = config.baseUrl || 'https://api.provider.com'
-    this.defaultModel = config.model || 'default'
-  }
+Use `config.log` (supplied by Sails), propagate the request AbortSignal to the transport, and normalize errors without credentials, private prompts or raw provider responses. A chat result retains `role/content/model` and can add actualModel, finishReason, toolCalls (id, type: function, name, validated arguments object), usage (inputTokens/outputTokens/totalTokens), and reasoning/refusal if reported.
 
-  async chat({ messages, model }) {
-    const modelId = model || this.defaultModel
-    const res = await fetch(`${this.baseUrl}/chat`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${this.apiKey}`
-      },
-      body: JSON.stringify({ model: modelId, messages })
-    })
-    const data = await res.json()
-    return {
-      role: 'assistant',
-      content: data.choices[0].message.content,
-      model: modelId
-    }
-  }
-
-  async *stream({ messages, model }) {
-    const modelId = model || this.defaultModel
-    const res = await fetch(`${this.baseUrl}/chat`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${this.apiKey}`
-      },
-      body: JSON.stringify({ model: modelId, messages, stream: true })
-    })
-
-    const reader = res.body.getReader()
-    const decoder = new TextDecoder()
-    while (true) {
-      const { done, value } = await reader.read()
-      if (done) break
-      yield { text: decoder.decode(value, { stream: true }), done: false }
-    }
-    yield { text: '', done: true, model: modelId }
-  }
-}
-
-module.exports = MyAdapter
-```
+Do not invent a successful terminal event from transport EOF. Check the provider protocol's explicit completion marker, parse malformed responses as E_PROVIDER_RESPONSE and throw on truncated streams. Do not automatically retry paid requests. Tool calls must be returned as data, not executed. Implemented model-level features are declared on the adapter as `this.features = {tools:true, structuredOutput:true}` only when the adapter can translate those requests; application configuration must explicitly opt in each evaluated model. The core validates structured JSON against the configured schema.
 
 ## Error codes
 

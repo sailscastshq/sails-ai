@@ -15,7 +15,7 @@ Install the core hook and a provider adapter:
 npm i sails-ai @sails-ai/local
 ```
 
-`@sails-ai/local` connects to Ollama for local development (free, runs on your machine).
+`@sails-ai/local` connects to Ollama for local development (runs on your machine; resource costs still apply).
 
 ## Configuration
 
@@ -41,7 +41,7 @@ Once Sails lifts, use `sails.ai` in any action or helper:
 ```js
 // Simple string
 const reply = await sails.ai.chat('Hello')
-console.log(reply.content)
+// Render reply.content in your app, not logs.
 
 // With options
 const reply = await sails.ai.chat({
@@ -52,7 +52,7 @@ const reply = await sails.ai.chat({
 
 // Streaming
 for await (const chunk of sails.ai.stream('Tell me a story')) {
-  process.stdout.write(chunk.text)
+  // Render chunk.text in your app, not logs.
 }
 ```
 

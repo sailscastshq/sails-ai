@@ -27,5 +27,8 @@
   "license": "MIT",
   "engines": {
     "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "sails": "1.5.18"
   }
 }

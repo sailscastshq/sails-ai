@@ -20,12 +20,12 @@ for await (const chunk of stream) {
     fullText += chunk.text
   }
   if (chunk.done) {
-    console.log('Done. Model:', chunk.model)
+    sails.log.debug('AI stream finished')
   }
 }
 ```
 
-Accepts the same input formats as `chat()` — string, `{ prompt, system, model }`, or `{ messages, system, model }`.
+A malformed, truncated or failed provider stream throws rather than yielding a terminal success. Tool-call deltas are data, not automatic executions. Validated structured output is only supported by chat(). Accepts the same basic input formats as `chat()` — string, `{ prompt, system, model }`, or `{ messages, system, model }`.
 
 ## Chunk shape
 

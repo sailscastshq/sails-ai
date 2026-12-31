@@ -1,7 +1,7 @@
 {
   "name": "sails-ai",
-  "version": "0.0.3",
-  "description": "AI integration hook for Sails.js \u2014 multi-provider chat, streaming and asynchronous speech.",
+  "version": "0.0.4",
+  "description": "AI integration hook for Sails.js — multi-provider chat, streaming and asynchronous speech.",
   "main": "index.js",
   "sails": {
     "isHook": true,
@@ -24,6 +24,10 @@
   },
   "files": [
     "index.js",
-    "adapter.js"
-  ]
+    "adapter.js",
+    "contract.js"
+  ],
+  "dependencies": {
+    "ajv": "8.21.0"
+  }
 }
