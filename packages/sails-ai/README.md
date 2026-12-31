@@ -3,7 +3,7 @@
 Multi-provider Sails hook for chat, streaming and asynchronous speech. Configure providers in config/ai.js; select one with `await sails.ai.use(name)`.
 
 ```sh
-npm install sails-ai@0.0.3 @sails-ai/yarngpt@0.0.1
+npm install sails-ai@0.0.4 @sails-ai/yarngpt@0.0.2
 ```
 
 ```js

@@ -4,7 +4,11 @@ Offline English speech recognition adapter for Sails AI. Runs a pinned TinyASR n
 
 ## Install and provision
 
-After this version is released, install `sails-ai@0.0.3` (or a compatible core) and `@sails-ai/tinyasr@0.0.1`. Currently test this package from the feature branch.
+Install `sails-ai@0.0.4` (or a compatible core) and `@sails-ai/tinyasr@0.0.1` after the coordinated release:
+
+```sh
+npm install sails-ai@0.0.4 @sails-ai/tinyasr@0.0.1
+```
 
 Runtime: [TinyASR c2e03f26442ab2e4b9e14c3919a85eede2f86d84](https://github.com/dkaraush/tinyasr/tree/c2e03f26442ab2e4b9e14c3919a85eede2f86d84), ABI 10, Apache-2.0. Use an explicitly provisioned Git checkout of that exact commit, a Rust 2024-capable toolchain and C compiler. The runtime has no Rust dependencies. To avoid cloning model blobs, create a blobless sparse checkout containing `src/`, `include/`, `Cargo.toml` and the license. Retain the upstream license and model license in your deployment's notices.
 
@@ -81,7 +85,7 @@ The receipt is immediately terminal on success:
 
 ## Native smoke verification (December 2026)
 
-The pinned native worker was built from the sparse upstream checkout with Rust 1.101.0 (offline Cargo build) and the exact verified English/VAD models. Tested on Linux x86-64, AMD EPYC 9V74, with two worker threads, through the Sails AI 0.0.3 hook/provider API and persisted receipt lookup. The native build has not yet been executed on macOS or other target platforms.
+The pinned native worker was built from the sparse upstream checkout with Rust 1.101.0 (offline Cargo build) and the exact verified English/VAD models. Tested on Linux x86-64, AMD EPYC 9V74, with two worker threads, through the pre-release hardened Sails AI hook/provider API and persisted receipt lookup. The native build has not yet been executed on macOS or other target platforms.
 
 | Input | Audio seconds | Processing time including native launch/model load | Normalized word edits / reference words |
 |---|---:|---:|---:|

@@ -21,6 +21,6 @@
     "LICENSE"
   ],
   "peerDependencies": {
-    "sails-ai": "^0.0.3"
+    "sails-ai": "^0.0.4"
   }
 }

@@ -382,14 +382,20 @@ Get the API for a specific provider.
 MIT - [The Sailscasts Company](https://github.com/sailscastshq)
 
 
-## Asynchronous speech (sails-ai 0.0.3)
+## Asynchronous speech
 
 Core supports capability-aware `transcribe`, `synthesize` and `getJob` alongside existing chat/stream. See [the YarnGPT adapter](packages/yarngpt/README.md) for configuration, durable receipts, caller-owned polling, credit settlement and recovery. `await sails.ai.use(name)` returns the provider API; inspect `api.capabilities` before selecting an operation. Speech-only adapters require initialize, a submission operation and getJob; provide a stable adapter identity on the instance for core-side receipt isolation. Existing chat adapters retain their minimum duck-typed contract, including a truthful terminal stream event. No speech method implies language quality, commercial clearance or training permission.
 
 
 ## Local speech with TinyASR
 
-The same speech API works with a configured offline provider. After explicitly provisioning the pinned native worker and model (see [TinyASR adapter instructions](packages/tinyasr/README.md)), use:
+The same speech API works with a configured offline provider. Install compatible packages:
+
+```sh
+npm install sails-ai@0.0.4 @sails-ai/tinyasr@0.0.1
+```
+
+After explicitly provisioning the pinned native worker and model (see [TinyASR adapter instructions](packages/tinyasr/README.md)), use:
 
 ```js
 const voice = await sails.ai.use('local-voice')

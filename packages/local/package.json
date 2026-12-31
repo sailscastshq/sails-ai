@@ -1,7 +1,7 @@
 {
   "name": "@sails-ai/local",
-  "version": "0.0.2",
-  "description": "Local AI adapter for sails-ai \u2014 runs models on your machine via Ollama.",
+  "version": "0.0.3",
+  "description": "Local AI adapter for sails-ai — runs models on your machine via Ollama.",
   "main": "index.js",
   "keywords": [
     "sails-ai",
@@ -20,5 +20,8 @@
   },
   "scripts": {
     "test": "node --test test/*.test.js"
-  }
+  },
+  "files": [
+    "index.js"
+  ]
 }

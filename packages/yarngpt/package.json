@@ -1,6 +1,6 @@
 {
   "name": "@sails-ai/yarngpt",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Asynchronous YarnGPT speech adapter for Sails AI.",
   "main": "index.js",
   "license": "MIT",
@@ -18,6 +18,6 @@
     "README.md"
   ],
   "peerDependencies": {
-    "sails-ai": "^0.0.3"
+    "sails-ai": "^0.0.3 || ^0.0.4"
   }
 }

@@ -1,9 +1,9 @@
 # @sails-ai/yarngpt
 
-Asynchronous speech adapter for hosted YarnGPT.ai. New package version: **0.0.1**. Requires sails-ai **0.0.3** or compatible. Contracts are mock-tested; real-audio quality has not been evaluated. No account, credits or training rights are included.
+Asynchronous speech adapter for hosted YarnGPT.ai. Requires sails-ai **0.0.3 or 0.0.4** (compatible patch releases). Contracts are mock-tested; real-audio quality has not been evaluated. No account, credits or training rights are included.
 
 ```sh
-npm install sails-ai@0.0.3 @sails-ai/yarngpt@0.0.1
+npm install sails-ai@0.0.4 @sails-ai/yarngpt@0.0.2
 ```
 
 ```js
